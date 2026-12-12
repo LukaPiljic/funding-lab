@@ -42,7 +42,7 @@ Numbers below are a snapshot of **26 Nov 2025 → 26 Nov 2026**. `fetch` always 
 | 0% / −10% | 7 | 282.2 | 51.4 | +230.8 |
 | always short | 1 | 267.1 | 7.6 | +259.6 |
 
-0.1 BTC per trade, 10,000 USDT start, PnL in USDT. Reproduce with `python -m strategies.run_backtest --sweep`. The picture is not specific to this window: re-running on 12 Dec 2025 → 12 Dec 2026 gives −237.0 carry for the default rule and +257.0 for always short.
+0.1 BTC per trade, 10,000 USDT start, PnL in USDT. Reproduce with `python -m strategies.run_backtest --sweep`. A re-fetch two weeks later (12 Dec 2025 → 12 Dec 2026, so mostly the same year) gives −237.0 carry for the default rule and +257.0 for always short.
 
 ## Charts
 
