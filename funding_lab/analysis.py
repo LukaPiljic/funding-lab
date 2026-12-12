@@ -4,8 +4,6 @@ Run after fetch.py:  python -m funding_lab.analysis            # BTC and ETH
                      python -m funding_lab.analysis --coins BTC
 
 Prints a summary table per venue and saves charts to charts/.
-
-Day 9 TODO: how often the spread exceeded round-trip fees; simple carry backtest in pandas.
 """
 
 import argparse

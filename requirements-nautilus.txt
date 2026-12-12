@@ -1,0 +1,13 @@
+# For the Nautilus backtest in strategies/ (needs Python 3.13, 3.14 or 3.15).
+# Create the environment with:
+#     uv venv --python 3.14 .venv-nautilus
+#     uv pip install --python .venv-nautilus/bin/python -r requirements-nautilus.txt
+#
+# Pinned to the 2.x pre-release this project was written against: PyPI's stable 1.x line has a
+# different Python API, so an unpinned install would not run this code.
+nautilus_trader==2.0.0rc10
+pandas
+pyarrow
+requests
+matplotlib
+pytest

@@ -17,3 +17,4 @@ main.py
 # Downloaded data (regenerate with fetch.py)
 data/*.parquet
 data/*.csv
+.venv-nautilus/

@@ -121,3 +121,56 @@ def test_frame_round_trips_through_parquet(tmp_path):
     path = tmp_path / "x.parquet"
     df.to_parquet(path)
     pd.testing.assert_frame_equal(pd.read_parquet(path), df)
+
+
+# ---- hourly klines (Day 7: bars for the Nautilus backtest) ----------------------
+
+def kline_rows(n, start=0):
+    """Binance kline rows are lists: [openTime, open, high, low, close, volume, closeTime, ...]."""
+    return [[start + i * HOUR_MS, "100.0", "110.0", "90.0", "105.0", "12.5",
+             start + (i + 1) * HOUR_MS - 1, "1300.0", 42, "6.0", "630.0", "0"] for i in range(n)]
+
+
+def test_klines_page_forward_until_short_page():
+    rows = kline_rows(3200)
+    session = FakeSession(rows, 0, fetch.BINANCE_KLINES_PAGE)
+    got = fetch.fetch_binance_klines(start_ms=0, session=session, pause_s=0)
+    assert len(got) == 3200
+    assert session.starts == [0, rows[1499][0] + 1, rows[2999][0] + 1]
+
+
+def test_klines_request_params():
+    seen = {}
+
+    class Spy:
+        def get(self, url, params, timeout):
+            seen.update(params, url=url)
+            return FakeResponse([])
+
+    fetch.fetch_binance_klines("ETHUSDT", interval="1h", start_ms=5, session=Spy(), pause_s=0)
+    assert seen["symbol"] == "ETHUSDT" and seen["interval"] == "1h"
+    assert seen["limit"] == fetch.BINANCE_KLINES_PAGE and seen["url"] == fetch.BINANCE_KLINES_URL
+
+
+def test_klines_frame_columns_and_types():
+    df = fetch.klines_frame(kline_rows(3))
+    assert list(df.columns) == ["open", "high", "low", "close", "volume"]
+    assert str(df.index.tz) == "UTC" and df.index.name == "ts"
+    assert df["close"].iloc[0] == 105.0 and df["volume"].dtype == float
+    assert df.index[1] - df.index[0] == pd.Timedelta(hours=1)
+
+
+def test_klines_frame_drops_duplicates_and_unfinished_candle():
+    rows = kline_rows(4)
+    now_ms = rows[3][0] + HOUR_MS // 2  # the 4th candle is still open
+    df = fetch.klines_frame(rows + rows[-1:], now_ms=now_ms)
+    assert len(df) == 3
+
+
+def test_empty_klines_give_empty_frame():
+    df = fetch.klines_frame([])
+    assert df.empty and list(df.columns) == ["open", "high", "low", "close", "volume"]
+
+
+def test_klines_path(tmp_path):
+    assert fetch.klines_path("BTC", "1h", tmp_path) == tmp_path / "binance_btc_klines_1h.parquet"
