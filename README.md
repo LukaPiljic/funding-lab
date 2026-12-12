@@ -8,7 +8,7 @@ Python tools to study perpetual-futures **funding rates** (Binance vs Hyperliqui
 pip install -r requirements.txt          # core analysis, Python 3.12+
 python -m funding_lab.fetch              # download 365 days of funding history to data/ (BTC, ETH)
 python -m funding_lab.analysis           # summary tables and charts in charts/
-pytest                                   # 166 tests, offline
+pytest                                   # offline; the Nautilus tests skip themselves if it is not installed
 ```
 
 More commands:
@@ -22,7 +22,7 @@ uv pip install --python .venv-nautilus/bin/python -r requirements-nautilus.txt
 python -m funding_lab.fetch --coins BTC --klines     # also downloads hourly price bars
 .venv-nautilus/bin/python -m strategies.run_backtest           # one backtest
 .venv-nautilus/bin/python -m strategies.run_backtest --sweep   # several thresholds
-.venv-nautilus/bin/python -m pytest                            # all 182 tests, including the backtest ones
+.venv-nautilus/bin/python -m pytest                            # everything, including the backtest tests
 ```
 
 Numbers below are a snapshot of **26 Nov 2025 → 26 Nov 2026**. `fetch` always downloads the *last* 365 days, so a fresh run gives somewhat different figures.
@@ -42,7 +42,7 @@ Numbers below are a snapshot of **26 Nov 2025 → 26 Nov 2026**. `fetch` always 
 | 0% / −10% | 7 | 282.2 | 51.4 | +230.8 |
 | always short | 1 | 267.1 | 7.6 | +259.6 |
 
-0.1 BTC per trade, 10,000 USDT start, PnL in USDT. Reproduce with `python -m strategies.run_backtest --sweep`.
+0.1 BTC per trade, 10,000 USDT start, PnL in USDT. Reproduce with `python -m strategies.run_backtest --sweep`. The picture is not specific to this window: re-running on 12 Dec 2025 → 12 Dec 2026 gives −237.0 carry for the default rule and +257.0 for always short.
 
 ## Charts
 
